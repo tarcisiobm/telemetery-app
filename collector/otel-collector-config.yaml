@@ -1,0 +1,33 @@
+receivers: # porta de entrada, recebe os dados 
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors: # transformam/filtram os dados
+  batch:
+    timeout: 5s # envia a cada 5s
+    send_batch_size: 512 # ou quando alcança o limite
+
+exporters: # definção de para onde o collector vai enviar os dados
+  otlp/jaeger:
+    endpoint: jaeger:4317
+    tls:
+      insecure: true
+
+  prometheus:
+    endpoint: 0.0.0.0:8889
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlp/jaeger]
+
+    metrics:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [prometheus]
